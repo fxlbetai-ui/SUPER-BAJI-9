@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#071416"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Software</title><style>html,body{margin:0;width:100%;height:100%;background:#fff}</style></head><body>
+<button id="installBtn" style="display:none;position:fixed;right:16px;bottom:16px;z-index:9999;padding:12px 18px;border:0;border-radius:24px;background:#00c389;color:#fff;font:600 15px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3)">📲 অ্যাপ ডাউনলোড</button>
+<iframe id="appFrame" title="Software" style="display:none;border:0;width:100%;height:100%;position:fixed;inset:0" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe>
+<div id="offline" style="display:none;position:fixed;inset:0;background:#fff"><iframe src="offline.html" title="Offline" style="width:100%;height:100%;border:0"></iframe></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script>
+const PANEL='panel03',frame=document.getElementById('appFrame'),offline=document.getElementById('offline');
+function showOffline(){frame.style.display='none';frame.src='about:blank';offline.style.display='block';}
+function openDestination(v){if(!v||v.enabled===false||!v.url){showOffline();return;}let u;try{u=new URL(v.url);if(!['http:','https:'].includes(u.protocol))throw Error();}catch(e){showOffline();return;}
+offline.style.display='none';frame.style.display='block';if(frame.src!==u.href)frame.src=u.href;
+}
+// একই Firebase Realtime Database URL সব HTML ফাইলে বসাতে হবে।
+const firebaseConfig = {
+  apiKey: "AIzaSyDZ5_8Z-ex3994QMSeBpAtjEkGNuhtCgz0",
+  authDomain: "sultana-e512c.firebaseapp.com",
+  databaseURL: "https://sultana-e512c-default-rtdb.firebaseio.com",
+  projectId: "sultana-e512c",
+  storageBucket: "sultana-e512c.firebasestorage.app",
+  messagingSenderId: "328158897538",
+  appId: "1:328158897538:web:06147d1449d520cd86db9b",
+  measurementId: "G-75RB0YCTCV"
+};
+const c=firebaseConfig;
+if(!c.databaseURL||c.databaseURL.includes('PASTE_YOUR')){showOffline();}
+else{try{firebase.initializeApp(c);firebase.database().ref('destinations/'+PANEL).on('value',s=>openDestination(s.val()),()=>showOffline());}catch(e){showOffline();}}
+</script><script>
+let deferredPrompt=null;
+const installBtn=document.getElementById('installBtn');
+const isStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!isStandalone)installBtn.style.display='block';});
+addEventListener('appinstalled',()=>{installBtn.style.display='none';deferredPrompt=null;});
+if(isIOS&&!isStandalone)installBtn.style.display='block';
+installBtn.addEventListener('click',async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display='none';}
+  else if(isIOS){alert('Safari তে Share (⬆️) চাপুন → "Add to Home Screen" চাপুন');}
+});
+</script>
+</body></html>
